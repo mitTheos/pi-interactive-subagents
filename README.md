@@ -35,6 +35,7 @@ Supported multiplexers:
 - [tmux](https://github.com/tmux/tmux)
 - [zellij](https://zellij.dev)
 - [WezTerm](https://wezfurlong.org/wezterm/) (terminal emulator with built-in multiplexing)
+- [Ghostty](https://ghostty.org) (Linux/GTK only; needs `gdbus` and `python3`)
 
 Start pi inside one of them:
 
@@ -48,13 +49,23 @@ zellij --session pi   # then run: pi
 # just run pi inside WezTerm — no wrapper needed
 ```
 
-Optional: set `PI_SUBAGENT_MUX=cmux|tmux|zellij|wezterm` to force a specific backend.
+Optional: set `PI_SUBAGENT_MUX=cmux|tmux|zellij|wezterm|ghostty` to force a specific backend.
 
 If your shell startup is slow and subagent commands sometimes get dropped before the prompt is ready, set `PI_SUBAGENT_SHELL_READY_DELAY_MS` to a higher value (defaults to `500`):
 
 ```bash
 export PI_SUBAGENT_SHELL_READY_DELAY_MS=2500
 ```
+
+### Ghostty
+
+Run pi in Ghostty; no wrapper or shell config needed. The first subagent opens in a split to the right and later ones stack below it. Splits are opened over D-Bus, and `ghostty-bridge.py` runs the subagent's shell inside the split.
+
+- Focus moves briefly to the new split and then returns to pi.
+- With several Ghostty windows open, a split may flash in the wrong window before the right one is found.
+- If you use a custom Ghostty `class`, set `PI_SUBAGENT_GHOSTTY_CLASS` to it.
+
+### Focus
 
 Subagent panes are created without stealing keyboard focus (cmux, tmux). Launch commands target child surfaces by explicit ID, so focus and command delivery are independent. Note: the `interactive` option controls parent status notifications, not terminal focus.
 
